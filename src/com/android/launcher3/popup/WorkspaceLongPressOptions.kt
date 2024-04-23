@@ -199,7 +199,13 @@ object WorkspaceLongPressOptions {
                 .putExtra(EXTRA_WALLPAPER_OFFSET, launcher.workspace.wallpaperOffsetForCenterPage)
                 .putExtra(EXTRA_WALLPAPER_LAUNCH_SOURCE, "app_launched_launcher")
                 .putExtra(EXTRA_WALLPAPER_FLAVOR, "focus_wallpaper")
-        val pickerPackage = launcher.getString(R.string.wallpaper_picker_package)
+        val pickerPackage =
+            try {
+                launcher.packageManager.getPackageInfo("com.google.android.apps.wallpaper", 0)
+                "com.google.android.apps.wallpaper"
+            } catch (e: Exception) {
+                "com.android.wallpaper"
+            }
         if (!TextUtils.isEmpty(pickerPackage)) {
             intent.setPackage(pickerPackage)
         }

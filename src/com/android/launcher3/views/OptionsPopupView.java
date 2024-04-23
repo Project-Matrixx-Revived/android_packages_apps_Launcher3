@@ -37,6 +37,8 @@ import com.android.launcher3.shortcuts.DeepShortcutView;
 
 import java.util.List;
 
+import com.android.internal.util.matrixx.Utils;
+
 /**
  * Popup shown on long pressing an empty space in launcher
  *
