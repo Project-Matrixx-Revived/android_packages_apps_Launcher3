@@ -26,6 +26,7 @@ import com.android.launcher3.BubbleTextView;
 import com.android.launcher3.R;
 import com.android.launcher3.allapps.AllAppsGridAdapter;
 import com.android.launcher3.model.data.ItemInfo;
+import com.android.launcher3.qsb.QsbContainerView;
 import com.android.launcher3.views.ActivityContext;
 
 /**
