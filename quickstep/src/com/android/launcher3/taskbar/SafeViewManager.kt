@@ -16,6 +16,9 @@
 
 package com.android.launcher3.taskbar
 
+import android.os.RemoteException
+import android.view.Display
+import android.view.WindowManagerGlobal
 import android.util.Log
 import android.view.View
 import android.view.WindowManager
@@ -31,8 +34,17 @@ class SafeViewManager(
 ) {
     private var viewAdded = false
 
+    private fun hasNavigationBar(): Boolean =
+        try {
+            WindowManagerGlobal.getWindowManagerService()?.hasNavigationBar(Display.DEFAULT_DISPLAY)
+                ?: true
+        } catch (e: RemoteException) {
+            true
+        }
+
     fun addView(params: LayoutParams) {
         if (viewAdded) return
+        if (!hasNavigationBar()) return
         retryingExecutor.execute { tryCount ->
             try {
                 windowManager.addView(rootLayout, params)
