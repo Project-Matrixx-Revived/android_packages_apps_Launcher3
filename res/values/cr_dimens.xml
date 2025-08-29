@@ -37,4 +37,14 @@
     <dimen name="icon_size_preview_row_padding">8dp</dimen>
     <dimen name="icon_size_preview_label_padding">4dp</dimen>
     <dimen name="icon_size_preview_label_shadow_radius">2dp</dimen>
+    <!-- QuickSpace -->
+    <dimen name="quickspace_title_size">20sp</dimen>
+    <dimen name="quickspace_subtitle_size">16sp</dimen>
+    <dimen name="quickspace_alternate_title_size">18sp</dimen>
+    <dimen name="quickspace_alternate_subtitle_size">16sp</dimen>
+
+    <!-- Search bar margins -->
+    <dimen name="all_apps_search_bar_margin_side">38dp</dimen>
+    <dimen name="all_apps_search_bar_margin_top">28dp</dimen>
+    <dimen name="all_apps_search_bar_height">48dp</dimen>
 </resources>
