@@ -51,4 +51,7 @@
 
     <!-- Use a full-screen AppDrawer for SecondaryDisplayLauncher -->
     <bool name="config_secondaryLauncherOnlyAppDrawer">false</bool>
+    <!-- Burn-in protection for gesture navigation handle -->
+    <bool name="config_enableBurnInProtection">true</bool>
+    <integer name="config_burnInProtectionShiftInterval">60</integer>
 </resources>
