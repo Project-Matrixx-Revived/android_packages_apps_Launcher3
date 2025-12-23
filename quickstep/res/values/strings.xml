@@ -441,4 +441,6 @@
     </string>
     <!-- Description for the Ambient Cue accessibility action label for autofilling. [CHAR LIMIT=NONE] -->
     <string name="ambient_cue_autofill_action">autofill</string>
+    <!-- Memory Boost -->
+    <string name="memory_boost_applied">Memory optimized</string>
 </resources>

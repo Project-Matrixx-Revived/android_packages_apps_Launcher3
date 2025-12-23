@@ -171,6 +171,7 @@ import com.android.launcher3.touch.OverScroll;
 import com.android.launcher3.util.CancellableTask;
 import com.android.launcher3.util.IntArray;
 import com.android.launcher3.util.IntSet;
+import com.android.launcher3.util.MemoryUtils;
 import com.android.launcher3.util.RunnableList;
 import com.android.launcher3.util.SplitConfigurationOptions.SplitSelectSource;
 import com.android.launcher3.util.SplitConfigurationOptions.StagePosition;
@@ -896,6 +897,10 @@ public abstract class RecentsView<
         mClearAllButton = (ClearAllButton) LayoutInflater.from(context)
                 .inflate(R.layout.overview_clear_all_button, this, false);
         mClearAllButton.setOnClickListener(this::dismissAllTasks);
+        mClearAllButton.setOnLongClickListener(v -> {
+            performMemoryBoost();
+            return true;
+        });
 
         mIsMultipleDesktopFrontendEnabled = mDesktopState.isDesktopModeSupportedOnDisplay(
                 mContainer.getDisplay());
@@ -947,6 +952,22 @@ public abstract class RecentsView<
         mContainer.getViewCache().setCacheSize(R.layout.digital_wellbeing_toast, 5);
 
         mTintingColor = getForegroundScrimDimColor(context);
+    }
+
+    private void performMemoryBoost() {
+        mClearAllButton.setMemoryBoostInProgress(true);
+        mClearAllButton.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+
+        UI_HELPER_EXECUTOR.execute(() -> {
+            MemoryUtils.releaseMemory();
+
+            mClearAllButton.postDelayed(() -> {
+                mClearAllButton.setMemoryBoostInProgress(false);
+                Toast.makeText(getContext(),
+                    R.string.memory_boost_applied,
+                    Toast.LENGTH_SHORT).show();
+            }, 500);
+        });
     }
 
     protected abstract void initialiseInjectables();
