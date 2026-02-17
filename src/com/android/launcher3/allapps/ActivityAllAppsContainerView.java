@@ -364,7 +364,9 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         mBottomSheetBackgroundColorOverBlur = AppDrawerStyle.applyDrawerOpacity(getContext(),
                 ColorUtils.compositeColors(layerFg, layerBg));
         mBottomSheetBackgroundColorBlurFallback = AppDrawerStyle.applyDrawerOpacity(getContext(),
-                AppDrawerStyle.getStockBackgroundColor(getContext()));
+                getContext().getColor(Utilities.isDarkTheme(getContext())
+                        ? android.R.color.system_neutral1_1000
+                        : android.R.color.system_neutral1_50));
         mUseCustomBackgroundColor = AppDrawerStyle.isCustomColorEnabled(getContext());
         mCustomBackgroundColor = mUseCustomBackgroundColor
                 ? AppDrawerStyle.getCustomBackgroundColorWithOpacity(getContext())
