@@ -1337,7 +1337,10 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             mWorkManager.reset();
         }
         if (mHasPrivateApps) {
-            mPrivateProfileManager.reset();
+                try {
+                    mPrivateProfileManager.reset();
+                } catch (NullPointerException e) {
+                }
         }
 
         mActivityContext.getStatsLogManager().logger()
