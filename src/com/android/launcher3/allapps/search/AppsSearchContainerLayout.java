@@ -25,7 +25,9 @@ import static com.android.launcher3.icons.IconNormalizer.ICON_VISIBLE_AREA_FACTO
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.PaintDrawable;
 import android.graphics.Rect;
 import android.net.Uri;
 import android.text.Selection;
@@ -37,10 +39,15 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.View.OnTouchListener;
 import android.view.ViewGroup.MarginLayoutParams;
+import android.widget.PopupMenu;
+import android.view.MenuItem;
+
+import androidx.core.graphics.ColorUtils;
 
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.ExtendedEditText;
 import com.android.launcher3.Insettable;
+import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.R;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.allapps.ActivityAllAppsContainerView;
@@ -114,22 +121,32 @@ public class AppsSearchContainerLayout extends ExtendedEditText
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         // Update the width to match the grid padding
+        if (mAppsView == null) {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+            return;
+        }
         DeviceProfile dp = mLauncher.getDeviceProfile();
         int myRequestedWidth = getSize(widthMeasureSpec);
-        
-        // Add null check for mAppsView
+        View widthSource = mAppsView.getActiveRecyclerView();
+        if (widthSource == null) {
+            widthSource = mAppsView.getAppsRecyclerViewContainer();
+        }
+        if (widthSource == null) {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+            return;
+        }
         if (mAppsView != null && mAppsView.getActiveRecyclerView() != null) {
-            int rowWidth = myRequestedWidth - mAppsView.getActiveRecyclerView().getPaddingLeft()
-                    - mAppsView.getActiveRecyclerView().getPaddingRight();
+            int rowWidth = myRequestedWidth - widthSource.getPaddingLeft()
+                    - widthSource.getPaddingRight();
 
-        int cellWidth = DeviceProfile.calculateCellWidth(rowWidth,
-                dp.getWorkspaceIconProfile().getCellLayoutBorderSpacePx().x, dp.numShownHotseatIcons);
-        int iconVisibleSize =
-                Math.round(ICON_VISIBLE_AREA_FACTOR * dp.getWorkspaceIconProfile().getIconSizePx());
-        int iconPadding = cellWidth - iconVisibleSize;
+            int cellWidth = DeviceProfile.calculateCellWidth(rowWidth,
+                    dp.getWorkspaceIconProfile().getCellLayoutBorderSpacePx().x, dp.numShownHotseatIcons);
+            int iconVisibleSize =
+                    Math.round(ICON_VISIBLE_AREA_FACTOR * dp.getWorkspaceIconProfile().getIconSizePx());
+            int iconPadding = cellWidth - iconVisibleSize;
 
-            int myWidth = rowWidth - iconPadding + getPaddingLeft() + getPaddingRight();
-            super.onMeasure(makeMeasureSpec(myWidth, EXACTLY), heightMeasureSpec);
+                int myWidth = rowWidth - iconPadding + getPaddingLeft() + getPaddingRight();
+                super.onMeasure(makeMeasureSpec(myWidth, EXACTLY), heightMeasureSpec);
         } else {
             // Fallback to default measurement if mAppsView is not initialized yet
             super.onMeasure(widthMeasureSpec, heightMeasureSpec);
@@ -154,6 +171,19 @@ public class AppsSearchContainerLayout extends ExtendedEditText
             int expectedLeft = parent.getPaddingLeft() + (availableWidth - myWidth) / 2;
             int shift = expectedLeft - left;
             setTranslationX(shift);
+        }
+
+        Drawable optionsIcon = getContext().getDrawable(R.drawable.ic_more_vert_dots);
+        if (optionsIcon != null) {
+            optionsIcon.setTint(Themes.getAttrColor(getContext(), android.R.attr.textColorPrimary));
+        }
+
+        if (Utilities.showQSB(getContext()) && !LauncherPrefs.DOCK_THEME.get(getContext())) {
+            setCompoundDrawablesRelativeWithIntrinsicBounds(gIcon, null, optionsIcon, null);
+        } else if (Utilities.showQSB(getContext()) && LauncherPrefs.DOCK_THEME.get(getContext())) {
+            setCompoundDrawablesRelativeWithIntrinsicBounds(gIconThemed, null, optionsIcon, null);
+        } else {
+            setCompoundDrawablesRelativeWithIntrinsicBounds(sIcon, null, optionsIcon, null);
         }
 
         boolean showQSB = Utilities.showQSB(getContext());
@@ -227,6 +257,35 @@ public class AppsSearchContainerLayout extends ExtendedEditText
         });
 
         offsetTopAndBottom(mContentOverlap);
+
+        setUpBackground();
+    }
+
+    private void setUpBackground() {
+        Context context = getContext();
+        float cornerRadius = getCornerRadius(context);
+        int color = Themes.getAttrColor(context, R.attr.qsbFillColor);
+        if (LauncherPrefs.DOCK_THEME.get(context))
+            color = Themes.getAttrColor(context, R.attr.qsbFillColorThemed);
+
+        int alphaValue = (LauncherPrefs.HOTSEAT_QSB_OPACITY.get(context) * 255) / 100;
+        color = ColorUtils.setAlphaComponent(color, alphaValue);
+
+        PaintDrawable pd = new PaintDrawable(color);
+        pd.setCornerRadius(cornerRadius);
+        setClipToOutline(cornerRadius > 0);
+        setBackground(pd);
+
+        setTextColor(Themes.getAttrColor(getContext(), android.R.attr.textColorPrimary));
+        setHintTextColor(Themes.getAttrColor(getContext(), android.R.attr.textColorSecondary));
+    }
+
+    private float getCornerRadius(Context context) {
+        Resources res = context.getResources();
+        float qsbWidgetHeight = res.getDimension(R.dimen.qsb_widget_height);
+        float qsbWidgetPadding = res.getDimension(R.dimen.qsb_widget_vertical_padding);
+        float innerHeight = qsbWidgetHeight - 2 * qsbWidgetPadding;
+        return (innerHeight / 2) * ((float)LauncherPrefs.SEARCH_RADIUS_SIZE.get(context) / 100f);
     }
 
     @Override
@@ -315,5 +374,60 @@ public class AppsSearchContainerLayout extends ExtendedEditText
                 mLauncher.startActivitySafely(mAppsView, privateSpaceSettingsIntent, null);
             }
         }
+    }
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        if (event.getAction() == MotionEvent.ACTION_UP) {
+            Drawable endDrawable = getCompoundDrawablesRelative()[2]; // end drawable
+            if (endDrawable != null) {
+                boolean isRtl = getLayoutDirection() == LAYOUT_DIRECTION_RTL;
+                float x = event.getX();
+                boolean isOptionsClick = false;
+                if (!isRtl && x >= (getWidth() - getPaddingRight() - endDrawable.getIntrinsicWidth() - 30)) {
+                    isOptionsClick = true;
+                } else if (isRtl && x <= (getPaddingLeft() + endDrawable.getIntrinsicWidth() + 30)) {
+                    isOptionsClick = true;
+                }
+
+                if (isOptionsClick) {
+                    showSortingOptions();
+                    return true;
+                }
+            }
+        }
+        return super.onTouchEvent(event);
+    }
+
+    private void showSortingOptions() {
+        PopupMenu popup = new PopupMenu(getContext(), this, android.view.Gravity.END);
+        popup.getMenu().add(0, 0, 0, getContext().getString(R.string.app_drawer_sort_alphabetical));
+        popup.getMenu().add(0, 1, 1, getContext().getString(R.string.app_drawer_sort_install_date));
+        popup.getMenu().add(0, 2, 2, getContext().getString(R.string.app_drawer_sort_usage));
+        
+        popup.setOnMenuItemClickListener((MenuItem item) -> {
+            int sortMode = item.getItemId();
+            if (sortMode == 2) {
+                android.app.AppOpsManager appOps = (android.app.AppOpsManager) getContext().getSystemService(Context.APP_OPS_SERVICE);
+                int mode = appOps.checkOpNoThrow(android.app.AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), getContext().getPackageName());
+                if (mode == android.app.AppOpsManager.MODE_DEFAULT) {
+                    mode = getContext().checkCallingOrSelfPermission(android.Manifest.permission.PACKAGE_USAGE_STATS) == android.content.pm.PackageManager.PERMISSION_GRANTED 
+                            ? android.app.AppOpsManager.MODE_ALLOWED 
+                            : android.app.AppOpsManager.MODE_IGNORED;
+                }
+                if (mode != android.app.AppOpsManager.MODE_ALLOWED) {
+                    Intent intent = new Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    getContext().startActivity(intent);
+                    return true;
+                }
+            }
+            LauncherPrefs.get(getContext()).put(LauncherPrefs.APP_DRAWER_SORT_MODE, sortMode);
+            if (mAppsView != null) {
+                mAppsView.getAppsStore().notifyUpdate();
+            }
+            return true;
+        });
+        popup.show();
     }
 }
