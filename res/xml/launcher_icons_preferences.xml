@@ -42,4 +42,12 @@
         android:title="@string/icon_font_size_title"
         android:persistent="false" />
 
+    <SwitchPreferenceCompat
+        android:key="pref_notification_badge_count"
+        android:title="@string/notification_badge_count_title"
+        android:summary="@string/notification_badge_count_desc"
+        android:persistent="true"
+        android:defaultValue="false" />
+
+
 </androidx.preference.PreferenceScreen>

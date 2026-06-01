@@ -597,4 +597,7 @@
     <string name="trust_apps_help">Help</string>
     <string name="trust_apps_info_hidden">Hidden apps and their widgets are hidden from the drawer</string>
     <string name="trust_apps_info_protected">Protected apps require authentication to be opened from the launcher</string>
+    <!-- Notification badges -->
+    <string name="notification_badge_count_title">Notification count</string>
+    <string name="notification_badge_count_desc">Show unread counts on notification dots</string>
 </resources>
