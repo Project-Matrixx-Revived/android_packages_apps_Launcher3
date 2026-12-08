@@ -16,6 +16,12 @@
 
 package com.android.launcher3.settings;
 
+import com.android.launcher3.util.Executors;
+import com.android.launcher3.LauncherSettings;
+import com.android.launcher3.LauncherModel;
+import android.widget.Toast;
+import android.content.Context;
+import android.app.AlertDialog;
 import static androidx.preference.PreferenceFragmentCompat.ARG_PREFERENCE_ROOT;
 
 import android.app.Activity;
@@ -193,6 +199,7 @@ public class SettingsHomescreen extends CollapsingToolbarBaseActivity
 
         private static final String KEY_MINUS_ONE = "pref_enable_minus_one";
         private static final String KEY_GENERAL_CATEGORY = "general_category";
+        private static final String KEY_CLEAR_HOME_SCREEN = "pref_clear_home_screen";
 
         private Preference mShowGoogleAppPref;
         private Preference mWeatherCityPref;
@@ -219,6 +226,19 @@ public class SettingsHomescreen extends CollapsingToolbarBaseActivity
 
             mShowGoogleAppPref = screen.findPreference(KEY_MINUS_ONE);
             updateIsGoogleAppEnabled();
+
+            Preference clearHomeScreenPref = screen.findPreference(KEY_CLEAR_HOME_SCREEN);
+            if (clearHomeScreenPref != null) {
+                clearHomeScreenPref.setOnPreferenceClickListener(pref -> {
+                    new AlertDialog.Builder(getContext())
+                            .setMessage(R.string.remove_all_views_from_home_screen_desc)
+                            .setPositiveButton(android.R.string.ok,
+                                    (dialog, which) -> clearHomeScreen())
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .show();
+                    return true;
+                });
+            }
 
             mWeatherCityPref = screen.findPreference(
                     LauncherPrefs.SHOW_QUICKSPACE_WEATHER_CITY.getSharedPrefKey());
@@ -268,6 +288,20 @@ public class SettingsHomescreen extends CollapsingToolbarBaseActivity
             if (getActivity() != null && !TextUtils.isEmpty(getPreferenceScreen().getTitle())) {
                 getActivity().setTitle(getPreferenceScreen().getTitle());
             }
+        }
+
+        private void clearHomeScreen() {
+            final Context context = getContext().getApplicationContext();
+            final LauncherModel model = LauncherAppState.getInstance(context).getModel();
+            Executors.MODEL_EXECUTOR.execute(() -> {
+                model.getModelDbController().delete(LauncherSettings.Favorites.CONTAINER + "="
+                        + LauncherSettings.Favorites.CONTAINER_DESKTOP, null);
+                Executors.MAIN_EXECUTOR.execute(() -> {
+                    model.forceReload("clear-home-screen");
+                    Toast.makeText(context, R.string.home_screen_all_views_removed_msg,
+                            Toast.LENGTH_SHORT).show();
+                });
+            });
         }
 
         private void updateWeatherCityPref(String provider) {
