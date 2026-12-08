@@ -15,7 +15,13 @@
  */
 package com.android.launcher3.icons;
 
+import static com.android.launcher3.util.Executors.MAIN_EXECUTOR;
+
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageManager;
 import android.content.res.AssetManager;
 import android.content.res.Resources;
 import android.content.res.XmlResourceParser;
@@ -50,6 +56,9 @@ public class LauncherIconProvider extends IconProvider {
     private static final String TAG = "LIconProvider";
     private static final Map<String, ThemeData> DISABLED_MAP = Collections.emptyMap();
 
+    private static final String LAWNICONS_PACKAGE = "app.lawnchair.lawnicons";
+    private static final String LAWNICONS_ICON_MAP_XML = "grayscale_icon_map";
+
     private Map<String, ThemeData> mThemedIconMap;
     private AssetManager mThemedIconMapAssets;
 
@@ -62,6 +71,7 @@ public class LauncherIconProvider extends IconProvider {
         super(context);
         mThemeManager = themeManager;
         mThemedIconMap = FeatureFlags.USE_LOCAL_ICON_OVERRIDES.get() ? null : DISABLED_MAP;
+        registerLawniconsReceiver();
     }
 
     @Override
@@ -108,8 +118,61 @@ public class LauncherIconProvider extends IconProvider {
         } catch (Exception e) {
             Log.e(TAG, "Unable to parse icon map", e);
         }
+        loadLawnicons(map);
         mThemedIconMapAssets = assets;
         mThemedIconMap = map;
         return map;
+    }
+
+    private void loadLawnicons(ArrayMap<String, ThemeData> map) {
+        try {
+            PackageManager pm = mContext.getPackageManager();
+            if (!pm.getApplicationInfo(LAWNICONS_PACKAGE, 0).enabled) return;
+            Resources res = pm.getResourcesForApplication(LAWNICONS_PACKAGE);
+            int resId = res.getIdentifier(LAWNICONS_ICON_MAP_XML, "xml", LAWNICONS_PACKAGE);
+            if (resId == 0) return;
+            try (XmlResourceParser parser = res.getXml(resId)) {
+                final int depth = parser.getDepth();
+                int type;
+                while ((type = parser.next()) != XmlPullParser.START_TAG
+                        && type != XmlPullParser.END_DOCUMENT);
+                while (((type = parser.next()) != XmlPullParser.END_TAG
+                        || parser.getDepth() > depth) && type != XmlPullParser.END_DOCUMENT) {
+                    if (type != XmlPullParser.START_TAG) continue;
+                    if (TAG_ICON.equals(parser.getName())) {
+                        String pkg = parser.getAttributeValue(null, ATTR_PACKAGE);
+                        int iconId = parser.getAttributeResourceValue(null, ATTR_DRAWABLE, 0);
+                        if (iconId != 0 && pkg != null && !pkg.isEmpty()) {
+                            map.put(pkg, new ThemeData(res, iconId));
+                        }
+                    }
+                }
+            }
+        } catch (PackageManager.NameNotFoundException e) {
+            // Lawnicons not installed
+        } catch (Exception e) {
+            Log.e(TAG, "Unable to parse Lawnicons icon map", e);
+        }
+    }
+
+    private void registerLawniconsReceiver() {
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(Intent.ACTION_PACKAGE_ADDED);
+        filter.addAction(Intent.ACTION_PACKAGE_REMOVED);
+        filter.addAction(Intent.ACTION_PACKAGE_CHANGED);
+        filter.addDataScheme("package");
+        mContext.registerReceiver(new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                String pkg = intent.getData() != null
+                        ? intent.getData().getSchemeSpecificPart() : null;
+                if (!LAWNICONS_PACKAGE.equals(pkg) || mThemedIconMap == DISABLED_MAP) return;
+                mThemedIconMap = null;
+                if (mThemeManager.isMonoThemeEnabled()) {
+                    mThemeManager.setMonoThemeEnabled(false);
+                    mThemeManager.setMonoThemeEnabled(true);
+                }
+            }
+        }, filter, null, MAIN_EXECUTOR.getHandler());
     }
 }
