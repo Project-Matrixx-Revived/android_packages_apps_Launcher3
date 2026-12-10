@@ -57,7 +57,6 @@ import com.android.launcher3.customization.IconPickerBottomSheet;
 import com.android.launcher3.dagger.LauncherComponentProvider;
 import com.android.launcher3.homescreenfiles.HomeScreenFilesRenameDialogViewModel;
 import com.android.launcher3.icons.pack.IconPackManager;
-import com.android.launcher3.customization.InfoBottomSheet;
 import com.android.launcher3.logging.StatsLogManager;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.ItemInfoWithIcon;
@@ -286,19 +285,10 @@ public abstract class SystemShortcut<T extends ActivityContext> extends ItemInfo
                 PackageManagerHelper.startDetailsActivityForInfo(view.getContext(), mItemInfo,
                         sourceBounds, options.toBundle());
             } else {
-                try {
-                    InfoBottomSheet cbs = (InfoBottomSheet) mTarget.getLayoutInflater().inflate(
-                            R.layout.app_info_bottom_sheet,
-                            mTarget.getDragLayer(),
-                            false);
-                    cbs.configureBottomSheet(sourceBounds, view.getContext());
-                    cbs.populateAndShow(mItemInfo);
-                } catch (InflateException e) {
-                    ActivityOptionsWrapper options =
+                ActivityOptionsWrapper options =
                             mTarget.getActivityLaunchOptions(view, mItemInfo);
                     PackageManagerHelper.startDetailsActivityForInfo(view.getContext(), mItemInfo,
                             sourceBounds, options.toBundle());
-                }
             }
             mTarget.getStatsLogManager().logger().withItemInfo(mItemInfo)
                     .log(LAUNCHER_SYSTEM_SHORTCUT_APP_INFO_TAP);
