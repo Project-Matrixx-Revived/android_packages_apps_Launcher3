@@ -327,7 +327,7 @@ internal constructor(
         }
     }
 
-    override fun onIslandTargetChanged(packages: Array<String>?, bounds: Rect?, rotation: Int) =
+    fun onIslandTargetChanged(packages: Array<String>?, bounds: Rect?, rotation: Int) =
         IslandCloseTarget.update(packages, bounds, rotation)
 
     override fun onActionCornerActivated(action: Int, displayId: Int) =

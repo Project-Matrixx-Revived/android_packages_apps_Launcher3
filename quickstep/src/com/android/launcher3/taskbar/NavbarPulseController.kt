@@ -84,7 +84,7 @@ class NavbarPulseController(
 
     fun init() {
         context.contentResolver.registerContentObserver(
-            Settings.Secure.getUriFor(Settings.Secure.NAVIGATION_PULSE_ENABLED),
+            Settings.Secure.getUriFor("navigation_pulse_enabled"),
             false,
             settingObserver,
         )
@@ -114,7 +114,7 @@ class NavbarPulseController(
         val enabled =
             Settings.Secure.getInt(
                 context.contentResolver,
-                Settings.Secure.NAVIGATION_PULSE_ENABLED,
+                "navigation_pulse_enabled",
                 0,
             ) == 1
         if (enabled && surfaceView == null) {

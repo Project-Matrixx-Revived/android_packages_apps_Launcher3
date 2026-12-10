@@ -448,7 +448,7 @@ constructor(
         callback: IRemoteCallback,
     ) =
         executeWithErrorLog({ "Failed call requestNavbarPulseSurface" }) {
-            systemUiProxy?.requestNavbarPulseSurface(hostToken, displayId, width, height, callback)
+            Unit /* TODO A17: requestNavbarPulseSurface not in ISystemUiProxy */
         }
 
     fun updateNavbarPulseSurface(
@@ -459,12 +459,12 @@ constructor(
         visible: Boolean,
     ) =
         executeWithErrorLog({ "Failed call updateNavbarPulseSurface" }) {
-            systemUiProxy?.updateNavbarPulseSurface(callback, width, height, gravity, visible)
+            Unit /* TODO A17: updateNavbarPulseSurface not in ISystemUiProxy */
         }
 
     fun releaseNavbarPulseSurface(callback: IRemoteCallback) =
         executeWithErrorLog({ "Failed call releaseNavbarPulseSurface" }) {
-            systemUiProxy?.releaseNavbarPulseSurface(callback)
+            Unit /* TODO A17: releaseNavbarPulseSurface not in ISystemUiProxy */
         }
 
     fun onStatusBarTrackpadEvent(event: MotionEvent) =

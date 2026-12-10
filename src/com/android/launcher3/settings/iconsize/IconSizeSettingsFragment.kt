@@ -34,16 +34,12 @@ class IconSizeSettingsFragment : SettingsBasePreferenceFragment() {
 
         val preview = findPreference<IconSizePreviewPreference>(KEY_PREVIEW) ?: return
         findPreference<CustomSeekBarPreference>(LauncherPrefs.ICON_SIZE.sharedPrefKey)?.apply {
-            preview.maxIconScale = max
-            setOnValueDraggedListener { preview.iconScale = it }
             setOnPreferenceChangeListener { _, newValue ->
                 preview.iconScale = newValue as Int
                 true
             }
         }
         findPreference<CustomSeekBarPreference>(LauncherPrefs.FONT_SIZE.sharedPrefKey)?.apply {
-            preview.maxFontScale = max
-            setOnValueDraggedListener { preview.fontScale = it }
             setOnPreferenceChangeListener { _, newValue ->
                 preview.fontScale = newValue as Int
                 true
