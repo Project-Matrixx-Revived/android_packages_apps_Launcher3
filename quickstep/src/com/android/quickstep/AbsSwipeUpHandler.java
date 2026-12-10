@@ -113,6 +113,7 @@ import androidx.annotation.UiThread;
 import androidx.annotation.VisibleForTesting;
 
 import com.android.internal.jank.Cuj;
+import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.AbstractFloatingView;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.Flags;
@@ -2873,7 +2874,7 @@ public abstract class AbsSwipeUpHandler<
     }
 
     private void postStartSplitScreenFromGesture(int taskId) {
-        runOnRecentsAnimationAndLauncherBound(() -> {
+        runOnRecentsAnimationStart(() -> {
             if (mRecentsView == null) {
                 return;
             }

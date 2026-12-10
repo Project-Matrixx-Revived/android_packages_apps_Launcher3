@@ -428,7 +428,6 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
 
         mOpeningXInterpolator = new PathInterpolator(0.2f, 0f, 0f, 1f);
         mOpeningInterpolator = new PathInterpolator(0.2f, 0f, 0f, 1f);
-        mCoordinateTransfer = new RemoteAnimationCoordinateTransfer(mLauncher);
         mLatencyTracker = LatencyTracker.getInstance(launcher);
 
         mMaxBlurRadius = LauncherPrefs.BLUR_DEPTH.get(launcher);
@@ -799,7 +798,7 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
             alpha.setDuration(CONTENT_ALPHA_DURATION);
             alpha.setInterpolator(LINEAR);
 
-            if (!mDeviceProfile.getDeviceProperties().isTablet()) {
+            if (true /* phone: !isTablet */) {
                 appsView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
                 alpha.addListener(new AnimatorListenerAdapter() {
                     @Override

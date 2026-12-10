@@ -15,11 +15,11 @@
  */
 package com.android.launcher3.dot;
 
-import static com.android.systemui.shared.Flags.notificationDotContrastBorder;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.BlurMaskFilter;
 import android.graphics.Paint;
 import android.graphics.PointF;
 import android.graphics.Rect;
@@ -28,7 +28,6 @@ import android.graphics.RectF;
 import androidx.core.graphics.ColorUtils;
 
 import com.android.launcher3.icons.DotRenderer;
-import com.android.launcher3.icons.ShadowGenerator;
 
 /** Draws notification counts using the same anchor and color as notification dots. */
 public class NotificationBadgeCounter {
@@ -102,9 +101,19 @@ public class NotificationBadgeCounter {
 
     private Bitmap getBackgroundWithShadow(int width, int height) {
         if (mBackgroundWithShadow == null || mShadowWidth != width || mShadowHeight != height) {
-            ShadowGenerator.Builder builder = new ShadowGenerator.Builder(Color.TRANSPARENT);
-            builder.ambientShadowAlpha = notificationDotContrastBorder() ? 255 : 88;
-            mBackgroundWithShadow = builder.setupBlurForSize(height).createPill(width, height);
+            // A17: ShadowGenerator.Builder is gone, draw the pill shadow directly.
+            int blur = Math.max(1, Math.round(height / 24f));
+            int dy = Math.max(1, Math.round(height / 16f));
+            Bitmap bmp = Bitmap.createBitmap(width + blur * 2, height + blur * 2 + dy,
+                    Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(bmp);
+            Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            paint.setColor(Color.argb(88, 0, 0, 0));
+            paint.setMaskFilter(new BlurMaskFilter(blur, BlurMaskFilter.Blur.NORMAL));
+            float r = height / 2f;
+            canvas.drawRoundRect(new RectF(blur, blur + dy, blur + width, blur + dy + height),
+                    r, r, paint);
+            mBackgroundWithShadow = bmp;
             mBitmapOffset = -mBackgroundWithShadow.getHeight() * 0.5f;
             mShadowWidth = width;
             mShadowHeight = height;

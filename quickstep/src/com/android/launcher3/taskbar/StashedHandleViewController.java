@@ -147,7 +147,7 @@ public class StashedHandleViewController implements TaskbarControllers.LoggableT
         mPrefs = LauncherPrefs.get(activity);
         mStashedHandleView = stashedHandleView;
         mTaskbarStashedHandleAlpha = new MultiValueAlpha(mStashedHandleView, NUM_ALPHA_CHANNELS);
-        final Resources resources = mActivity.getResources();
+        final Resources resources = mActivityRef.get().getResources();
         mTaskbarStashedHandleAlpha.setUpdateVisibility(true);
         mStashedHandleView.updateHandleColor(
                 mPrefs.get(STASHED_HANDLE_REGION_IS_DARK), false /* animate */);

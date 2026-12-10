@@ -520,6 +520,9 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
         } else {
             super.onScreenOnChanged(isOn);
         }
+        if (mAppTransitionManager != null) {
+            mAppTransitionManager.onScreenOnChanged(isOn);
+        }
     }
 
     @Override
@@ -697,14 +700,6 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
     public void onItemPinnedFromContextMenu() {
         super.onItemPinnedFromContextMenu();
         mHotseatPredictionController.onItemPinnedFromContextMenu();
-    }
-
-    @Override
-    protected void onScreenOnChanged(boolean isOn) {
-        super.onScreenOnChanged(isOn);
-        if (mAppTransitionManager != null) {
-            mAppTransitionManager.onScreenOnChanged(isOn);
-        }
     }
 
     @Override
