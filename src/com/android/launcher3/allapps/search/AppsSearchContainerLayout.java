@@ -15,6 +15,7 @@
  */
 package com.android.launcher3.allapps.search;
 
+import static com.android.launcher3.util.Executors.MAIN_EXECUTOR;
 import static android.view.View.MeasureSpec.EXACTLY;
 import static android.view.View.MeasureSpec.getSize;
 import static android.view.View.MeasureSpec.makeMeasureSpec;
@@ -44,6 +45,7 @@ import android.view.MenuItem;
 
 import androidx.core.graphics.ColorUtils;
 
+import com.android.launcher3.LauncherAppState;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.ExtendedEditText;
 import com.android.launcher3.Insettable;
@@ -297,7 +299,7 @@ public class AppsSearchContainerLayout extends ExtendedEditText
     public void initializeSearch(ActivityAllAppsContainerView<?> appsView) {
         mAppsView = appsView;
         mSearchBarController.initialize(
-                new DefaultAppSearchAlgorithm(getContext(), true),
+                new DefaultAppSearchAlgorithm(getContext(), MAIN_EXECUTOR, true),
                 this, mLauncher, this);
     }
 
@@ -429,7 +431,7 @@ public class AppsSearchContainerLayout extends ExtendedEditText
             }
             LauncherPrefs.get(getContext()).put(LauncherPrefs.APP_DRAWER_SORT_MODE, sortMode);
             if (mAppsView != null) {
-                mAppsView.getAppsStore().notifyUpdate();
+                LauncherAppState.INSTANCE.get(getContext()).getModel().reloadIfActive("drawerSort");
             }
             return true;
         });
