@@ -289,6 +289,11 @@ public class AppsSearchContainerLayout extends ExtendedEditText
     }
 
     @Override
+    public boolean isSearchQueryEmpty() {
+        return getText() == null || getText().length() == 0;
+    }
+
+    @Override
     public void initializeSearch(ActivityAllAppsContainerView<?> appsView) {
         mAppsView = appsView;
         mSearchBarController.initialize(
