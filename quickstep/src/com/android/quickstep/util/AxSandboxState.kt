@@ -119,7 +119,7 @@ constructor(
     private fun getHasAppLock(packageName: String, userId: Int): Boolean {
         val manager = sandboxManager ?: return false
         return try {
-            manager.getAppLockState(packageName).hasAppLock()
+            manager.getAppLockState(packageName, userId).hasAppLock()
         } catch (e: RuntimeException) {
             Log.w(TAG, "getHasAppLock failed", e)
             false
