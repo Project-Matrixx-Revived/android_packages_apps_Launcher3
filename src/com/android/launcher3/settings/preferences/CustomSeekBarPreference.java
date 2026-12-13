@@ -286,6 +286,21 @@ public class CustomSeekBarPreference extends Preference implements SeekBar.OnSee
         return colorAccent;
     }
 
+    /** Called with the value under the thumb while the user drags it. */
+    public interface OnValueDraggedListener {
+        void onValueDragged(int value);
+    }
+
+    private OnValueDraggedListener mOnValueDraggedListener;
+
+    public void setOnValueDraggedListener(OnValueDraggedListener listener) {
+        mOnValueDraggedListener = listener;
+    }
+
+    public int getMax() {
+        return mMaxValue;
+    }
+
     protected void changeValue(int newValue) {
         // for subclasses
     }
@@ -293,6 +308,9 @@ public class CustomSeekBarPreference extends Preference implements SeekBar.OnSee
     @Override
     public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
         int newValue = getLimitedValue(mMinValue + (progress * mInterval));
+        if (fromUser && mOnValueDraggedListener != null) {
+            mOnValueDraggedListener.onValueDragged(newValue);
+        }
         if (mTrackingTouch && !mContinuousUpdates) {
             mTrackingValue = newValue;
             updateValueViews();
